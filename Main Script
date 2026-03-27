@@ -1,0 +1,121 @@
+-- SONICGUI - Version 1.01 (Functional)
+-- Optimized for Arceus X Neo
+
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+
+-- Variables for toggles
+local flying = false
+local godMode = false
+local speedValue = 100
+local jumpValue = 100
+
+-- 1. THE GUI SETUP
+local sgui = Instance.new("ScreenGui")
+sgui.Name = "SonicGUI"
+sgui.ResetOnSpawn = false
+sgui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 800, 0, 180)
+mainFrame.Position = UDim2.new(0.5, -400, 0.5, -90)
+mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+mainFrame.BorderSizePixel = 2
+mainFrame.BorderColor3 = Color3.fromRGB(0, 170, 255)
+mainFrame.Active = true
+mainFrame.Draggable = true 
+mainFrame.Parent = sgui
+
+local titleBar = Instance.new("TextLabel")
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(0, 102, 204)
+titleBar.Text = "SONIC GUI V1.01 - FUNCTIONAL"
+titleBar.TextColor3 = Color3.new(1, 1, 1)
+titleBar.Font = Enum.Font.SourceSansBold
+titleBar.TextSize = 18
+titleBar.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout")
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.Padding = UDim.new(0, 10)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Parent = mainFrame
+
+-- 2. THE FUNCTIONS (The "Exploits")
+
+-- FLY LOGIC
+local function toggleFly()
+    flying = not flying
+    if flying then
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "SonicFly"
+        bv.Velocity = Vector3.new(0,0,0)
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Parent = player.Character.HumanoidRootPart
+        
+        task.spawn(function()
+            while flying do
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 100
+                task.wait()
+            end
+            bv:Destroy()
+        end)
+    end
+end
+
+-- GOD MODE (Simple version: massive health + auto-heal)
+task.spawn(function()
+    while task.wait(0.1) do
+        if godMode and player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.MaxHealth = 999999
+            player.Character.Humanoid.Health = 999999
+        end
+    end
+end)
+
+-- 3. BUTTON CREATOR
+local function createBtn(name, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 140, 0, 100)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    btn.Text = name
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Parent = mainFrame
+    
+    local accent = Instance.new("Frame")
+    accent.Size = UDim2.new(1, 0, 0, 5)
+    accent.Position = UDim2.new(0, 0, 1, -5)
+    accent.BackgroundColor3 = color
+    accent.BorderSizePixel = 0
+    accent.Parent = btn
+    
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- 4. APPLY BUTTONS
+createBtn("Fly (Toggle)", Color3.new(1,1,1), function()
+    toggleFly()
+end)
+
+createBtn("Speed Exploit", Color3.fromRGB(0, 170, 255), function()
+    player.Character.Humanoid.WalkSpeed = speedValue
+end)
+
+createBtn("Infinite Jump", Color3.fromRGB(255, 170, 0), function()
+    game:GetService("UserInputService").JumpRequest:Connect(function()
+        player.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end)
+end)
+
+createBtn("God Mode", Color3.new(0, 1, 0), function()
+    godMode = not godMode
+    print("God Mode: " .. tostring(godMode))
+end)
+
+createBtn("Self Destruct", Color3.new(1, 0, 0), function()
+    player.Character.Humanoid.Health = 0
+end)
